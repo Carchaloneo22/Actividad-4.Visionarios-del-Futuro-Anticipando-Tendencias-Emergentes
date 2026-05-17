@@ -1,0 +1,377 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#39A900;--g2:#2d8600;--gl:#f0fdf4;--gb:#c8eaa0;
+  --t1:var(--color-text-primary);--t2:var(--color-text-secondary);--t3:var(--color-text-tertiary);
+  --bg:var(--color-background-primary);--bg2:var(--color-background-secondary);--bg3:var(--color-background-tertiary);
+  --bd:var(--color-border-tertiary);--bd2:var(--color-border-secondary);
+  --r:var(--border-radius-md);--rl:var(--border-radius-lg);
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.wrap{padding:1rem 0 2rem}
+
+.topbar{display:flex;align-items:center;gap:12px;padding-bottom:1rem;border-bottom:0.5px solid var(--bd);margin-bottom:1.25rem}
+.logo{width:42px;height:42px;border-radius:8px;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.5px;flex-shrink:0}
+.topbar-text .ttl{font-size:15px;font-weight:500;color:var(--t1)}
+.topbar-text .sub{font-size:12px;color:var(--t2);margin-top:1px}
+.badge{margin-left:auto;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:500;background:var(--bg2);color:var(--t2);border:0.5px solid var(--bd);white-space:nowrap;transition:background .25s,color .25s,border-color .25s}
+.badge.ap{background:#f0fdf4;color:#14532d;border-color:#86efac}
+.badge.rv{background:#fffbeb;color:#78350f;border-color:#fcd34d}
+.badge.re{background:#fff1f2;color:#881337;border-color:#fda4af}
+
+.section-hd{font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin:0 0 10px}
+
+.card{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1rem 1.25rem;margin-bottom:1rem}
+
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg.three{grid-template-columns:1fr 1fr 1fr}
+.fg.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:500;color:var(--t2);letter-spacing:.3px}
+.field input,.field select{padding:8px 10px;border:0.5px solid var(--bd2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--t1);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+.field input:focus,.field select:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(57,169,0,.1)}
+.field input.err{border-color:#f43f5e}
+
+.crit-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--bd)}
+.crit-row:last-child{border-bottom:none;padding-bottom:0}
+.crit-row:first-child{padding-top:0}
+.crit-icon{width:32px;height:32px;border-radius:var(--r);background:var(--bg2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.crit-icon i{font-size:16px;color:var(--g)}
+.crit-meta{flex:1;min-width:0}
+.crit-name{font-size:13px;font-weight:500;color:var(--t1)}
+.crit-w{font-size:11px;color:var(--t2)}
+.crit-slider{flex:2;display:flex;align-items:center;gap:8px}
+.crit-slider span{font-size:11px;color:var(--t3);min-width:10px}
+.crit-slider input{flex:1;accent-color:var(--g)}
+.crit-num{font-size:18px;font-weight:500;color:var(--g);min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+
+.result-card{border-radius:var(--rl);padding:1.25rem 1.5rem;border:0.5px solid var(--bd);background:var(--bg2);text-align:center;margin-bottom:1rem;transition:background .3s,border-color .3s}
+.result-card.ap{background:#f0fdf4;border-color:#86efac}
+.result-card.rv{background:#fffbeb;border-color:#fcd34d}
+.result-card.re{background:#fff1f2;border-color:#fda4af}
+.res-lbl{font-size:11px;color:var(--t2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.res-score{font-size:44px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--t1)}
+.res-score.ap{color:#14532d}.res-score.rv{color:#78350f}.res-score.re{color:#881337}
+.res-of{font-size:13px;color:var(--t2);margin:2px 0 8px}
+.res-estado{font-size:14px;font-weight:500;margin-bottom:6px;color:var(--t1)}
+.res-estado.ap{color:#14532d}.res-estado.rv{color:#78350f}.res-estado.re{color:#881337}
+.res-msg{font-size:12px;color:var(--t2);max-width:380px;margin:0 auto}
+
+.contribs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.cc{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--r);padding:10px 12px}
+.cc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.cc-name{font-size:11px;color:var(--t2);font-weight:500}
+.cc-pts{font-size:13px;font-weight:500;color:var(--g);font-variant-numeric:tabular-nums}
+.cc-bg{height:4px;background:var(--bg2);border-radius:2px;overflow:hidden}
+.cc-fill{height:100%;border-radius:2px;background:var(--g);transition:width .35s ease}
+
+.radar-card{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1rem 1.25rem;margin-bottom:1rem}
+
+.actions{display:flex;gap:10px;margin-bottom:1rem}
+button{flex:1;padding:9px 14px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg);color:var(--t1);transition:background .15s;font-family:inherit}
+button:hover{background:var(--bg2)}
+.btn-p{background:var(--g);color:#fff;border-color:var(--g2)}
+.btn-p:hover{background:var(--g2)}
+
+.hist-wrap{margin-top:.5rem}
+.hist-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.hist-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--r);cursor:pointer;transition:border-color .15s}
+.hist-item:hover{border-color:var(--g)}
+.hist-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.hist-dot.ap{background:#22c55e}.hist-dot.rv{background:#f59e0b}.hist-dot.re{background:#f43f5e}
+.hist-name{flex:1;font-size:12px;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-id{font-size:11px;color:var(--t2)}
+.hist-score{font-size:12px;font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums}
+.hist-empty{font-size:12px;color:var(--t3);text-align:center;padding:16px}
+
+.preview-overlay{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem}
+.preview-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:0.5px solid var(--bd)}
+.preview-title{font-size:13px;font-weight:500;color:var(--t1)}
+.preview-close{font-size:12px;color:var(--t2);cursor:pointer;padding:4px 8px;border:0.5px solid var(--bd);border-radius:var(--r);background:var(--bg2)}
+.preview-close:hover{background:var(--bg3)}
+.pv-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--bd);font-size:13px}
+.pv-row:last-child{border-bottom:none}
+.pv-lbl{color:var(--t2);font-size:12px}
+.pv-val{color:var(--t1);font-weight:500}
+</style>
+
+<h2 class="sr-only">Sistema de evaluación de proyectos de software — SENA</h2>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="logo">SENA</div>
+    <div class="topbar-text">
+      <div class="ttl">Evaluación de proyectos de software</div>
+      <div class="sub">Sistema de calificación interna · Tecnología e Innovación</div>
+    </div>
+    <div class="badge" id="pill">Sin evaluar</div>
+  </div>
+
+  <div class="section-hd">Información del proyecto</div>
+  <div class="card">
+    <div class="fg" style="margin-bottom:10px">
+      <div class="field">
+        <label for="fId">ID del proyecto</label>
+        <input id="fId" type="text" placeholder="ej. PRY-2025-001" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label for="fResp">Responsable</label>
+        <input id="fResp" type="text" placeholder="Nombre completo" oninput="recalc()">
+      </div>
+    </div>
+    <div class="fg full" style="margin-bottom:10px">
+      <div class="field">
+        <label for="fNombre">Nombre del proyecto</label>
+        <input id="fNombre" type="text" placeholder="ej. Sistema de Gestión Académica" oninput="recalc()">
+      </div>
+    </div>
+    <div class="fg three">
+      <div class="field">
+        <label for="fCentro">Centro de formación</label>
+        <input id="fCentro" type="text" placeholder="SENA Regional" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label for="fPrograma">Programa</label>
+        <input id="fPrograma" type="text" placeholder="ej. Análisis y Desarrollo de SW" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label for="fEmail">Correo del responsable</label>
+        <input id="fEmail" type="email" placeholder="correo@ejemplo.com" oninput="recalc()">
+      </div>
+    </div>
+  </div>
+
+  <div class="section-hd">Criterios de evaluación</div>
+  <div class="card">
+    <div class="crit-row">
+      <div class="crit-icon"><i class="ti ti-trending-up" aria-hidden="true"></i></div>
+      <div class="crit-meta"><div class="crit-name">Viabilidad</div><div class="crit-w">Peso: 30%</div></div>
+      <div class="crit-slider"><span>0</span><input type="range" id="sVia" min="0" max="10" step="0.5" value="5" oninput="recalc()"><span>10</span></div>
+      <div class="crit-num" id="nVia">5.0</div>
+    </div>
+    <div class="crit-row">
+      <div class="crit-icon"><i class="ti ti-flame" aria-hidden="true"></i></div>
+      <div class="crit-meta"><div class="crit-name">Impacto</div><div class="crit-w">Peso: 30%</div></div>
+      <div class="crit-slider"><span>0</span><input type="range" id="sImp" min="0" max="10" step="0.5" value="5" oninput="recalc()"><span>10</span></div>
+      <div class="crit-num" id="nImp">5.0</div>
+    </div>
+    <div class="crit-row">
+      <div class="crit-icon"><i class="ti ti-bulb" aria-hidden="true"></i></div>
+      <div class="crit-meta"><div class="crit-name">Innovación</div><div class="crit-w">Peso: 20%</div></div>
+      <div class="crit-slider"><span>0</span><input type="range" id="sInn" min="0" max="10" step="0.5" value="5" oninput="recalc()"><span>10</span></div>
+      <div class="crit-num" id="nInn">5.0</div>
+    </div>
+    <div class="crit-row">
+      <div class="crit-icon"><i class="ti ti-coin" aria-hidden="true"></i></div>
+      <div class="crit-meta"><div class="crit-name">Presupuesto</div><div class="crit-w">Peso: 20%</div></div>
+      <div class="crit-slider"><span>0</span><input type="range" id="sPre" min="0" max="10" step="0.5" value="5" oninput="recalc()"><span>10</span></div>
+      <div class="crit-num" id="nPre">5.0</div>
+    </div>
+  </div>
+
+  <div class="section-hd">Resultado</div>
+  <div class="result-card" id="resCard">
+    <div class="res-lbl">Puntaje ponderado</div>
+    <div class="res-score" id="resScore">5.00</div>
+    <div class="res-of">/ 10 puntos</div>
+    <div class="res-estado" id="resEstado">Ajusta los criterios</div>
+    <div class="res-msg" id="resMsg">Mueve los sliders para obtener la calificación ponderada</div>
+  </div>
+
+  <div class="contribs">
+    <div class="cc">
+      <div class="cc-top"><span class="cc-name">Viabilidad</span><span class="cc-pts" id="cVia">1.50 pts</span></div>
+      <div class="cc-bg"><div class="cc-fill" id="bVia" style="width:50%"></div></div>
+    </div>
+    <div class="cc">
+      <div class="cc-top"><span class="cc-name">Impacto</span><span class="cc-pts" id="cImp">1.50 pts</span></div>
+      <div class="cc-bg"><div class="cc-fill" id="bImp" style="width:50%"></div></div>
+    </div>
+    <div class="cc">
+      <div class="cc-top"><span class="cc-name">Innovación</span><span class="cc-pts" id="cInn">1.00 pts</span></div>
+      <div class="cc-bg"><div class="cc-fill" id="bInn" style="width:50%"></div></div>
+    </div>
+    <div class="cc">
+      <div class="cc-top"><span class="cc-name">Presupuesto</span><span class="cc-pts" id="cPre">1.00 pts</span></div>
+      <div class="cc-bg"><div class="cc-fill" id="bPre" style="width:50%"></div></div>
+    </div>
+  </div>
+
+  <div class="radar-card">
+    <div class="section-hd" style="margin-bottom:.75rem">Perfil de criterios</div>
+    <div style="position:relative;height:210px"><canvas id="radarC" role="img" aria-label="Gráfico radar con los cuatro criterios ponderados del proyecto">Viabilidad, Impacto, Innovación y Presupuesto.</canvas></div>
+  </div>
+
+  <div class="actions">
+    <button onclick="resetAll()">Limpiar</button>
+    <button onclick="showPreview()">Vista previa del reporte</button>
+    <button class="btn-p" onclick="saveEval()">Guardar evaluación ↗</button>
+  </div>
+
+  <div class="preview-overlay" id="pvOverlay" style="display:none">
+    <div class="preview-hd">
+      <span class="preview-title">Vista previa del reporte</span>
+      <span class="preview-close" onclick="document.getElementById('pvOverlay').style.display='none'">Cerrar</span>
+    </div>
+    <div id="pvContent"></div>
+  </div>
+
+  <div class="hist-wrap" id="histWrap" style="display:none">
+    <div class="section-hd" style="margin-bottom:8px">Evaluaciones guardadas</div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fv = id => parseFloat($(id).value);
+const fmtN = n => n.toFixed(2);
+const history = [];
+let radar;
+
+function recalc(){
+  const via=fv('sVia'),imp=fv('sImp'),inn=fv('sInn'),pre=fv('sPre');
+  $('nVia').textContent=fmtN(via);
+  $('nImp').textContent=fmtN(imp);
+  $('nInn').textContent=fmtN(inn);
+  $('nPre').textContent=fmtN(pre);
+
+  const cv=via*.30,ci=imp*.30,cn=inn*.20,cp=pre*.20;
+  const total=Math.round((cv+ci+cn+cp)*100)/100;
+
+  $('cVia').textContent=fmtN(cv)+' pts';
+  $('cImp').textContent=fmtN(ci)+' pts';
+  $('cInn').textContent=fmtN(cn)+' pts';
+  $('cPre').textContent=fmtN(cp)+' pts';
+
+  $('bVia').style.width=(cv/3*100)+'%';
+  $('bImp').style.width=(ci/3*100)+'%';
+  $('bInn').style.width=(cn/2*100)+'%';
+  $('bPre').style.width=(cp/2*100)+'%';
+
+  const sc=$('resScore'),se=$('resEstado'),sm=$('resMsg'),rc=$('resCard'),pill=$('pill');
+
+  let cls,estado,msg;
+  if(total>=7){
+    cls='ap';estado='APROBADO';
+    msg='El proyecto cumple todos los criterios y ha sido aprobado.';
+  } else if(total>=5){
+    cls='rv';estado='EN REVISIÓN';
+    msg='Cumple parcialmente los criterios. Requiere ajustes antes de ser aprobado.';
+  } else {
+    cls='re';estado='RECHAZADO';
+    msg='No alcanza el puntaje mínimo de 5.0. Se recomienda revisar viabilidad e impacto.';
+  }
+
+  rc.className='result-card '+cls;
+  sc.className='res-score '+cls;
+  se.className='res-estado '+cls;
+  pill.className='badge '+cls;
+
+  sc.textContent=fmtN(total);
+  se.textContent=estado;
+  sm.textContent=msg;
+  pill.textContent=estado;
+
+  if(radar){radar.data.datasets[0].data=[via,imp,inn,pre];radar.update();}
+  return{via,imp,inn,pre,cv,ci,cn,cp,total,cls,estado,msg};
+}
+
+function showPreview(){
+  const d=recalc();
+  const id=$('fId').value.trim()||'—';
+  const nombre=$('fNombre').value.trim()||'—';
+  const resp=$('fResp').value.trim()||'—';
+  const centro=$('fCentro').value.trim()||'SENA Regional';
+  const prog=$('fPrograma').value.trim()||'—';
+  const email=$('fEmail').value.trim()||'—';
+  const fecha=new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  const rows=[
+    ['ID del proyecto',id],['Nombre',nombre],['Responsable',resp],
+    ['Centro de formación',centro],['Programa',prog],['Correo',email],
+    ['Fecha de evaluación',fecha],['Viabilidad',d.via+' / 10  →  '+fmtN(d.cv)+' pts'],
+    ['Impacto',d.imp+' / 10  →  '+fmtN(d.ci)+' pts'],
+    ['Innovación',d.inn+' / 10  →  '+fmtN(d.cn)+' pts'],
+    ['Presupuesto',d.pre+' / 10  →  '+fmtN(d.cp)+' pts'],
+    ['Puntaje final',fmtN(d.total)+' / 10'],['Estado',d.estado],
+  ];
+
+  $('pvContent').innerHTML=rows.map(([l,v])=>
+    `<div class="pv-row"><span class="pv-lbl">${l}</span><span class="pv-val">${v}</span></div>`
+  ).join('');
+  $('pvOverlay').style.display='block';
+}
+
+function saveEval(){
+  const d=recalc();
+  const id=$('fId').value.trim()||'S/N';
+  const nombre=$('fNombre').value.trim()||'Sin nombre';
+  const resp=$('fResp').value.trim()||'—';
+  const centro=$('fCentro').value.trim()||'SENA Regional';
+  const prog=$('fPrograma').value.trim()||'—';
+  const email=$('fEmail').value.trim()||'—';
+  const fecha=new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  history.unshift({id,nombre,resp,centro,prog,email,fecha,...d});
+  renderHist();
+
+  const pill=$('pill');
+  const orig=pill.textContent, origCls=pill.className;
+  pill.textContent='Guardado';
+  setTimeout(()=>{pill.textContent=orig;pill.className=origCls;},1500);
+}
+
+function renderHist(){
+  const wrap=$('histWrap'),list=$('histList');
+  if(!history.length){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  list.innerHTML=history.map((h,i)=>`
+    <div class="hist-item" onclick="loadEval(${i})">
+      <div class="hist-dot ${h.cls}"></div>
+      <div class="hist-name">${h.nombre}</div>
+      <div class="hist-id">${h.id}</div>
+      <div class="hist-score">${fmtN(h.total)} / 10</div>
+    </div>`).join('');
+}
+
+function loadEval(i){
+  const h=history[i];
+  $('fId').value=h.id;$('fNombre').value=h.nombre;$('fResp').value=h.resp;
+  $('fCentro').value=h.centro;$('fPrograma').value=h.prog;$('fEmail').value=h.email;
+  $('sVia').value=h.via;$('sImp').value=h.imp;$('sInn').value=h.inn;$('sPre').value=h.pre;
+  $('pvOverlay').style.display='none';
+  recalc();
+}
+
+function resetAll(){
+  ['fId','fNombre','fResp','fCentro','fPrograma','fEmail'].forEach(id=>$(id).value='');
+  ['sVia','sImp','sInn','sPre'].forEach(id=>$(id).value=5);
+  $('pvOverlay').style.display='none';
+  recalc();
+}
+
+window.addEventListener('load',()=>{
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const grid=dark?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';
+  const lbl=dark?'rgba(255,255,255,.45)':'rgba(0,0,0,.4)';
+
+  radar=new Chart($('radarC'),{
+    type:'radar',
+    data:{
+      labels:['Viabilidad','Impacto','Innovación','Presupuesto'],
+      datasets:[{data:[5,5,5,5],backgroundColor:'rgba(57,169,0,.13)',borderColor:'#39A900',borderWidth:1.5,pointBackgroundColor:'#39A900',pointRadius:3}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:10,ticks:{stepSize:2,color:lbl,font:{size:10},backdropColor:'transparent'},grid:{color:grid},angleLines:{color:grid},pointLabels:{color:lbl,font:{size:11}}}}
+    }
+  });
+  recalc();
+});
+</script>

@@ -1,0 +1,158 @@
+/* =============================================
+   SENA — Sistema de Calificación Interna
+   style.css · Versión optimizada
+   ============================================= */
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --sena-green: #39A900;
+    --sena-green-dark: #2d8600;
+    --sena-green-light: #f0fdf4;
+    --text-primary: #1a2332;
+    --text-secondary: #6b7a8d;
+    --border: #e2e8f0;
+    --surface: #f8fafc;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --state-approved-bg: #f0fdf4;
+    --state-approved-text: #14532d;
+    --state-approved-border: #86efac;
+    --state-review-bg: #fffbeb;
+    --state-review-text: #78350f;
+    --state-review-border: #fcd34d;
+    --state-rejected-bg: #fff1f2;
+    --state-rejected-text: #881337;
+    --state-rejected-border: #fda4af;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 32px;
+    background: #fff;
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* ── Header ── */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--sena-green);
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.sena-badge {
+    width: 52px; height: 52px;
+    border-radius: var(--radius-sm);
+    background: var(--sena-green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+.title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.sub-title { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.fecha-badge { font-size: 12px; color: var(--text-secondary); text-align: right; }
+.fecha-badge strong { display: block; font-size: 14px; color: var(--text-primary); margin-top: 3px; }
+
+/* ── Section labels ── */
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--sena-green);
+    text-transform: uppercase;
+    margin: 24px 0 10px;
+}
+
+/* ── Info grid ── */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.info-cell {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+}
+.info-cell:nth-child(2n) { border-right: none; }
+.info-cell:nth-last-child(-n+2) { border-bottom: none; }
+.info-cell .lbl { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.info-cell .val { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+/* ── Scores table ── */
+.scores-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.scores-table th {
+    background: var(--surface);
+    font-size: 11px; font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+.scores-table td {
+    padding: 10px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid #f1f5f9;
+}
+.scores-table tr:last-child td { border-bottom: none; }
+.criteria-name { font-weight: 500; color: var(--text-primary); }
+.weight { color: var(--text-secondary); font-size: 12px; }
+.score-val { font-weight: 700; font-size: 15px; }
+.contrib { color: var(--text-secondary); }
+
+/* ── Progress bars ── */
+.bar-cell { width: 120px; }
+.bar-bg { height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--sena-green); transition: width 0.5s ease; }
+
+/* ── Result block ── */
+.resultado {
+    margin-top: 24px;
+    padding: 20px 24px;
+    text-align: center;
+    border-radius: var(--radius-md);
+    border: 1.5px solid;
+}
+.resultado .estado-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; opacity: 0.7; }
+.resultado .estado-text { font-size: 28px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.5px; }
+.resultado .puntaje { font-size: 16px; font-weight: 600; opacity: 0.8; }
+.resultado .mensaje { margin-top: 10px; font-size: 13px; font-weight: 400; opacity: 0.75; }
+
+.aprobado { background-color: var(--state-approved-bg); color: var(--state-approved-text); border-color: var(--state-approved-border); }
+.en-revision { background-color: var(--state-review-bg); color: var(--state-review-text); border-color: var(--state-review-border); }
+.rechazado { background-color: var(--state-rejected-bg); color: var(--state-rejected-text); border-color: var(--state-rejected-border); }
+
+/* ── Footer ── */
+.footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #a0aec0;
+}
+
+/* ── Print ── */
+@media print {
+    body { padding: 16px; }
+    .resultado, .info-cell, .scores-table th { -webkit-print-color-adjust: exact; }
+}

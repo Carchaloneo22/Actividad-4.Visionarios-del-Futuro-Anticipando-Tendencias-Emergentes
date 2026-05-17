@@ -1,0 +1,13 @@
+Estimado/a {{ $json.responsable }},
+
+Recibe adjunto el reporte oficial de evaluación de tu proyecto: **{{ $json.nombreProyecto }}**.
+
+Resultado obtenido: **{{ $json.estado }}**
+Puntaje total: {{ Math.round($json.puntajeFinal * 100) / 100 }}
+
+{{ $json.mensajeEstado }}
+
+Quedamos atentos a cualquier consulta.
+
+Saludos cordiales,
+Sistema de Evaluación de Proyectos

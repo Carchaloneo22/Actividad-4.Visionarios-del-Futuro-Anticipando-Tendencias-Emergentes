@@ -1,0 +1,136 @@
+{
+  "name": "SENA — Evaluación de Proyectos de Software",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getRows",
+        "sheetId": "TU_SHEET_ID_AQUI",
+        "range": "A:I",
+        "headerRow": true,
+        "options": {}
+      },
+      "id": "1",
+      "name": "Google Sheets — Leer Proyectos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [-900, -300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TU_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// ── Calcular Puntaje Final ──────────────────────────────────\n// Toma los datos del Sheet y calcula la calificación ponderada\n\nconst proyecto = $input.first().json;\n\n// Validar que existan los campos requeridos\nconst camposRequeridos = ['idProyecto', 'nombreProyecto', 'responsable', 'viabilidad', 'impacto', 'innovacion', 'presupuesto'];\nfor (const campo of camposRequeridos) {\n  if (proyecto[campo] === undefined || proyecto[campo] === null || proyecto[campo] === '') {\n    throw new Error(`Campo requerido faltante: ${campo}`);\n  }\n}\n\n// Convertir y validar puntajes (deben estar entre 0 y 10)\nconst viabilidad  = Math.min(10, Math.max(0, Number(proyecto.viabilidad)));\nconst impacto     = Math.min(10, Math.max(0, Number(proyecto.impacto)));\nconst innovacion  = Math.min(10, Math.max(0, Number(proyecto.innovacion)));\nconst presupuesto = Math.min(10, Math.max(0, Number(proyecto.presupuesto)));\n\n// Verificar que los valores sean numéricos válidos\nif ([viabilidad, impacto, innovacion, presupuesto].some(v => isNaN(v))) {\n  throw new Error('Uno o más puntajes no son números válidos');\n}\n\n// Calcular puntaje ponderado (total = 100%)\nconst puntajeFinal = (viabilidad * 0.30) + (impacto * 0.30) + (innovacion * 0.20) + (presupuesto * 0.20);\n\n// Redondear a 2 decimales\nproyecto.viabilidad  = viabilidad;\nproyecto.impacto     = impacto;\nproyecto.innovacion  = innovacion;\nproyecto.presupuesto = presupuesto;\nproyecto.puntajeFinal = Math.round(puntajeFinal * 100) / 100;\n\n// Determinar estado\nif (proyecto.puntajeFinal >= 7) {\n  proyecto.estado = 'APROBADO';\n  proyecto.estadoClase = 'aprobado';\n  proyecto.mensajeEstado = '¡Felicidades! Tu proyecto ha sido APROBADO. Cumple con todos los criterios establecidos.';\n  proyecto.colorEstado = '#14532d';\n} else if (proyecto.puntajeFinal >= 5) {\n  proyecto.estado = 'EN REVISIÓN';\n  proyecto.estadoClase = 'en-revision';\n  proyecto.mensajeEstado = 'Tu proyecto está EN REVISIÓN. Cumple parcialmente los criterios y requiere ajustes antes de su aprobación.';\n  proyecto.colorEstado = '#78350f';\n} else {\n  proyecto.estado = 'RECHAZADO';\n  proyecto.estadoClase = 'rechazado';\n  proyecto.mensajeEstado = 'Tu proyecto ha sido RECHAZADO. No alcanza el puntaje mínimo requerido (5.0). Considera revisar los criterios de viabilidad e impacto.';\n  proyecto.colorEstado = '#881337';\n}\n\n// Fecha formateada en español Colombia\nproyecto.fechaEvaluacion = new Date().toLocaleDateString('es-CO', {\n  day: '2-digit', month: '2-digit', year: 'numeric'\n});\n\n// Calcular contribuciones individuales\nproyecto.contribViabilidad  = Math.round(viabilidad  * 0.30 * 100) / 100;\nproyecto.contribImpacto     = Math.round(impacto     * 0.30 * 100) / 100;\nproyecto.contribInnovacion  = Math.round(innovacion  * 0.20 * 100) / 100;\nproyecto.contribPresupuesto = Math.round(presupuesto * 0.20 * 100) / 100;\n\nreturn [{ json: proyecto }];\n"
+      },
+      "id": "2",
+      "name": "Calcular Calificación",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-660, -300]
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"UTF-8\">\n<style>\n*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: 'Segoe UI', Arial, sans-serif; padding: 32px; background: #fff; color: #1a2332; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n.header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #39A900; padding-bottom: 16px; margin-bottom: 28px; }\n.header-left { display: flex; align-items: center; gap: 14px; }\n.sena-badge { width: 52px; height: 52px; border-radius: 8px; background: #39A900; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }\n.title { font-size: 20px; font-weight: 700; }\n.sub-title { font-size: 12px; color: #6b7a8d; margin-top: 2px; }\n.fecha-badge { font-size: 12px; color: #6b7a8d; text-align: right; }\n.fecha-badge strong { display: block; font-size: 14px; color: #1a2332; margin-top: 3px; }\n.section-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #39A900; text-transform: uppercase; margin: 24px 0 10px; }\n.info-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }\n.info-cell { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }\n.info-cell:nth-child(2n) { border-right: none; }\n.info-cell:nth-last-child(-n+2) { border-bottom: none; }\n.info-cell .lbl { font-size: 10px; color: #6b7a8d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }\n.info-cell .val { font-size: 14px; font-weight: 600; }\n.scores-table { width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }\n.scores-table th { background: #f8fafc; font-size: 11px; font-weight: 700; color: #6b7a8d; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }\n.scores-table td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }\n.scores-table tr:last-child td { border-bottom: none; }\n.score-val { font-weight: 700; font-size: 15px; }\n.weight, .contrib { color: #6b7a8d; font-size: 12px; }\n.bar-bg { height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden; width: 100px; }\n.bar-fill { height: 100%; border-radius: 3px; background: #39A900; }\n.resultado { margin-top: 24px; padding: 20px 24px; text-align: center; border-radius: 10px; border: 1.5px solid; }\n.resultado .estado-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; opacity: 0.7; }\n.resultado .estado-text { font-size: 28px; font-weight: 800; margin: 4px 0 2px; }\n.resultado .puntaje { font-size: 16px; font-weight: 600; opacity: 0.8; }\n.resultado .mensaje { margin-top: 10px; font-size: 13px; font-weight: 400; opacity: 0.75; }\n.aprobado { background: #f0fdf4; color: #14532d; border-color: #86efac; }\n.en-revision { background: #fffbeb; color: #78350f; border-color: #fcd34d; }\n.rechazado { background: #fff1f2; color: #881337; border-color: #fda4af; }\n.footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 11px; color: #a0aec0; }\n</style>\n</head>\n<body>\n<div class=\"header\">\n  <div class=\"header-left\">\n    <div class=\"sena-badge\">SENA</div>\n    <div>\n      <div class=\"title\">Reporte de Evaluación de Proyecto</div>\n      <div class=\"sub-title\">Sistema de Calificación Interna · Tecnología e Innovación</div>\n    </div>\n  </div>\n  <div class=\"fecha-badge\">Fecha de evaluación<strong>{{ $json.fechaEvaluacion }}</strong></div>\n</div>\n\n<div class=\"section-label\">Información del Proyecto</div>\n<div class=\"info-grid\">\n  <div class=\"info-cell\"><div class=\"lbl\">ID del Proyecto</div><div class=\"val\">{{ $json.idProyecto }}</div></div>\n  <div class=\"info-cell\"><div class=\"lbl\">Responsable</div><div class=\"val\">{{ $json.responsable }}</div></div>\n  <div class=\"info-cell\"><div class=\"lbl\">Nombre del Proyecto</div><div class=\"val\">{{ $json.nombreProyecto }}</div></div>\n  <div class=\"info-cell\"><div class=\"lbl\">Centro de Formación</div><div class=\"val\">{{ $json.centroFormacion || 'SENA Regional' }}</div></div>\n</div>\n\n<div class=\"section-label\">Detalle de Calificación</div>\n<table class=\"scores-table\">\n  <thead><tr><th>Criterio</th><th>Peso</th><th>Puntaje</th><th>Barra</th><th>Contribución</th></tr></thead>\n  <tbody>\n    <tr><td>Viabilidad</td><td class=\"weight\">30%</td><td class=\"score-val\">{{ $json.viabilidad }} / 10</td><td><div class=\"bar-bg\"><div class=\"bar-fill\" style=\"width:{{ $json.viabilidad * 10 }}%\"></div></div></td><td class=\"contrib\">{{ $json.contribViabilidad }} pts</td></tr>\n    <tr><td>Impacto</td><td class=\"weight\">30%</td><td class=\"score-val\">{{ $json.impacto }} / 10</td><td><div class=\"bar-bg\"><div class=\"bar-fill\" style=\"width:{{ $json.impacto * 10 }}%\"></div></div></td><td class=\"contrib\">{{ $json.contribImpacto }} pts</td></tr>\n    <tr><td>Innovación</td><td class=\"weight\">20%</td><td class=\"score-val\">{{ $json.innovacion }} / 10</td><td><div class=\"bar-bg\"><div class=\"bar-fill\" style=\"width:{{ $json.innovacion * 10 }}%\"></div></div></td><td class=\"contrib\">{{ $json.contribInnovacion }} pts</td></tr>\n    <tr><td>Presupuesto</td><td class=\"weight\">20%</td><td class=\"score-val\">{{ $json.presupuesto }} / 10</td><td><div class=\"bar-bg\"><div class=\"bar-fill\" style=\"width:{{ $json.presupuesto * 10 }}%\"></div></div></td><td class=\"contrib\">{{ $json.contribPresupuesto }} pts</td></tr>\n  </tbody>\n</table>\n\n<div class=\"resultado {{ $json.estadoClase }}\">\n  <div class=\"estado-label\">Estado Final</div>\n  <div class=\"estado-text\">{{ $json.estado }}</div>\n  <div class=\"puntaje\">Puntaje Final: {{ $json.puntajeFinal }} / 10</div>\n  <div class=\"mensaje\">{{ $json.mensajeEstado }}</div>\n</div>\n\n<div class=\"footer\">\n  <span>Generado automáticamente · Sistema de Calificación Interna SENA</span>\n  <span>{{ $json.fechaEvaluacion }}</span>\n</div>\n</body>\n</html>",
+        "fileName": "=Reporte_{{ $json.idProyecto }}_{{ $json.nombreProyecto.replace(/ /g, '_') }}_{{ $json.estado }}.pdf",
+        "options": {
+          "margins": {
+            "marginType": "custom",
+            "top": "0",
+            "bottom": "0",
+            "left": "0",
+            "right": "0"
+          }
+        }
+      },
+      "id": "3",
+      "name": "Generar PDF",
+      "type": "n8n-nodes-base.htmlToPdf",
+      "typeVersion": 1,
+      "position": [-440, -300]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.emailResponsable || 'coordinacion@sena.edu.co' }}",
+        "subject": "=Resultado de Evaluación: {{ $json.nombreProyecto }} — {{ $json.estado }}",
+        "emailType": "html",
+        "message": "=<div style=\"font-family: Segoe UI, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;\">\n  <div style=\"background: #39A900; color: #fff; padding: 20px 24px; border-radius: 10px 10px 0 0;\">\n    <h2 style=\"margin: 0; font-size: 18px;\">Sistema de Calificación SENA</h2>\n    <p style=\"margin: 4px 0 0; opacity: 0.85; font-size: 13px;\">Resultado de Evaluación de Proyecto</p>\n  </div>\n  <div style=\"border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 10px 10px;\">\n    <p>Estimado/a <strong>{{ $json.responsable }}</strong>,</p>\n    <p style=\"margin-top: 12px;\">Su proyecto <strong>{{ $json.nombreProyecto }}</strong> (ID: {{ $json.idProyecto }}) ha sido evaluado el {{ $json.fechaEvaluacion }}.</p>\n    <div style=\"margin: 20px 0; padding: 16px; border-radius: 8px; background: {{ $json.estado === 'APROBADO' ? '#f0fdf4' : $json.estado === 'EN REVISIÓN' ? '#fffbeb' : '#fff1f2' }}; border: 1px solid {{ $json.estado === 'APROBADO' ? '#86efac' : $json.estado === 'EN REVISIÓN' ? '#fcd34d' : '#fda4af' }};\">\n      <div style=\"font-size: 22px; font-weight: 800; color: {{ $json.colorEstado }}\">{{ $json.estado }}</div>\n      <div style=\"font-size: 15px; color: {{ $json.colorEstado }}; opacity: 0.8;\">Puntaje Final: {{ $json.puntajeFinal }} / 10</div>\n      <div style=\"margin-top: 8px; font-size: 13px; color: {{ $json.colorEstado }}; opacity: 0.75;\">{{ $json.mensajeEstado }}</div>\n    </div>\n    <p style=\"color: #6b7a8d; font-size: 13px;\">Adjuntamos el reporte detallado en formato PDF con el desglose completo de la calificación.</p>\n    <p style=\"margin-top: 16px; font-size: 13px; color: #6b7a8d;\">Sistema de Calificación Interna · SENA</p>\n  </div>\n</div>",
+        "attachments": "data",
+        "options": {}
+      },
+      "id": "4",
+      "name": "Enviar Email con PDF",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [-220, -300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TU_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendRow",
+        "sheetId": "TU_SHEET_RESULTADOS_ID",
+        "range": "A:K",
+        "options": { "headerRow": true },
+        "fieldsUi": {
+          "values": [
+            { "column": "idProyecto",      "fieldValue": "={{ $json.idProyecto }}" },
+            { "column": "nombreProyecto",   "fieldValue": "={{ $json.nombreProyecto }}" },
+            { "column": "responsable",      "fieldValue": "={{ $json.responsable }}" },
+            { "column": "viabilidad",       "fieldValue": "={{ $json.viabilidad }}" },
+            { "column": "impacto",          "fieldValue": "={{ $json.impacto }}" },
+            { "column": "innovacion",       "fieldValue": "={{ $json.innovacion }}" },
+            { "column": "presupuesto",      "fieldValue": "={{ $json.presupuesto }}" },
+            { "column": "puntajeFinal",     "fieldValue": "={{ $json.puntajeFinal }}" },
+            { "column": "estado",           "fieldValue": "={{ $json.estado }}" },
+            { "column": "fechaEvaluacion",  "fieldValue": "={{ $json.fechaEvaluacion }}" }
+          ]
+        }
+      },
+      "id": "5",
+      "name": "Guardar Resultado en Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [0, -300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TU_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets — Leer Proyectos": {
+      "main": [[ { "node": "Calcular Calificación", "type": "main", "index": 0 } ]]
+    },
+    "Calcular Calificación": {
+      "main": [[ { "node": "Generar PDF", "type": "main", "index": 0 } ]]
+    },
+    "Generar PDF": {
+      "main": [[ { "node": "Enviar Email con PDF", "type": "main", "index": 0 } ]]
+    },
+    "Enviar Email con PDF": {
+      "main": [[ { "node": "Guardar Resultado en Sheets", "type": "main", "index": 0 } ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "America/Bogota"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "sena-evaluacion-proyectos"
+  }
+}
